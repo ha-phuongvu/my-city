@@ -14,7 +14,7 @@
 // beside the green block (at 1.16, -0.02 on the card, not 0.95, 0.6), and the set stands where the
 // prototype's spacing sets down a set with its rings there, clear of the Game Hall and inside the wall.
 
-// the scenery GLBs (public/models/<name>.glb)
+// the scenery GLBs (public/models/world-map/<name>.glb)
 export enum SceneryModel {
   Bunting = "bunting",
   ToyBlocks = "toy-blocks",

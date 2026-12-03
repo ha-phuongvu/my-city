@@ -16,7 +16,7 @@ import {
 export function SurveyFlags() {
   const still = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
 
-  const { scene } = useGLTF("/models/survey-flag.glb", "/draco/");
+  const { scene } = useGLTF("/models/world-map/survey-flag.glb", "/draco/");
   const foot = useMemo(() => {
     const frame = frameOf(scene);
     return frame ? new Vector3(0, 0, 0.15).applyMatrix4(prototypeMatrix(frame)) : new Vector3();

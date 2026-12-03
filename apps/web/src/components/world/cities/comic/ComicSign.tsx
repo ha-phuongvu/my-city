@@ -273,7 +273,7 @@ type Props = MotionProps & {
 };
 
 export function ComicSign({ place, name, sub, ...motion }: Props) {
-  const { model, toModel } = useParts("/models/comic-board.glb");
+  const { model, toModel } = useParts("/models/world-map/comic-board.glb");
   const light = useRoomLight();
   const still = useStill();
   const hit = useCityHit(CityId.Comic);

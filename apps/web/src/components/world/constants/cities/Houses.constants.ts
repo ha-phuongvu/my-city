@@ -6,7 +6,7 @@ import { bySeason } from "../../utils/season";
 
 // the house models' folder and, in winter, the prefix of their winter copies (the winter prototype
 // paints some of their pieces its own colours)
-export const MODELS = "/models/";
+export const MODELS = "/models/world-map/";
 export const SEASON_PREFIX = bySeason("", "winter-");
 
 // Pointing anywhere on a city's walled lawn counts as pointing at the city (the prototype's

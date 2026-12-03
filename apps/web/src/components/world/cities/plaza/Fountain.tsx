@@ -185,7 +185,7 @@ function foamPaper(): CanvasTexture {
 type Props = Pick<MotionProps, "speed" | "at"> & ThreeElements["group"];
 
 export function Fountain({ speed = 1, at, ...props }: Props) {
-  const { model, part, toModel } = useParts("/models/fountain.glb");
+  const { model, part, toModel } = useParts("/models/world-map/fountain.glb");
   const light = useRoomLight();
   const still = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   const clock = useCycle(HOUR, { speed: still ? 0 : speed });

@@ -13,7 +13,7 @@ export enum CityId {
   Comic = "comic",
 }
 
-// each city's grand house (public/models/<name>.glb, and winter-<name>.glb in winter)
+// each city's grand house (public/models/world-map/<name>.glb, and winter-<name>.glb in winter)
 export enum HouseModel {
   GrandLibrary = "grand-library",
   OperaHouse = "opera-house",

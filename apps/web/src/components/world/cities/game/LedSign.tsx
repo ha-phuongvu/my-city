@@ -170,7 +170,7 @@ type Props = MotionProps & {
 };
 
 export function LedSign({ place, name, sub, speed = 1, at }: Props) {
-  const { model, toModel } = useParts("/models/led-sign.glb");
+  const { model, toModel } = useParts("/models/world-map/led-sign.glb");
   const still = useStill();
   const inCity = useInCity(CityId.Game);
   const hit = useCityHit(CityId.Game);

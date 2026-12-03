@@ -3,7 +3,10 @@
 import { bySeason } from "../../utils/season";
 
 // (in winter, the winter prototype's: under snow, the lanes trodden, the river and the pond frozen)
-export const SRC = bySeason("/models/world-ground.glb", "/models/winter-ground.glb");
+export const SRC = bySeason(
+  "/models/world-map/world-ground.glb",
+  "/models/world-map/winter-ground.glb",
+);
 
 /** The colour the meadow is painted (the model's extras), for the background past its edges */
 export const MEADOW_PAINTED = bySeason("#9bbc71", "#d9dad6");

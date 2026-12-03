@@ -4,7 +4,7 @@ import { Color } from "three";
 import { FLOWER_COLORS, FLOWER_PATCHES, type FlowerPatch } from "../fieldLayout.constants";
 import { outskirtsPatches } from "../../utils/outskirts";
 
-export const FLOWER = "/models/flower.glb";
+export const FLOWER = "/models/environment/flower.glb";
 
 // Pointing at a patch of flowers (or tapping it) cuts it back and grows it again, as on the
 // prototype's map (its growOnce): the flowers cut back to their leaves, shoots, then the buds

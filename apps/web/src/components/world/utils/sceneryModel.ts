@@ -3,6 +3,8 @@ import { bySeason } from "./season";
 
 export const sceneryModelSrc = (model: SceneryModel) =>
   bySeason(
-    `/models/${model}.glb`,
-    WINTER_MODELS.has(model) ? `/models/winter-${model}.glb` : `/models/${model}.glb`,
+    `/models/world-map/${model}.glb`,
+    WINTER_MODELS.has(model)
+      ? `/models/world-map/winter-${model}.glb`
+      : `/models/world-map/${model}.glb`,
   );

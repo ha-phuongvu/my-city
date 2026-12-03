@@ -2,7 +2,7 @@
 
 import { bySeason } from "../../utils/season";
 
-export const SRC = "/models/world-grass.bin";
+export const SRC = "/models/world-map/world-grass.bin";
 
 // the grass's three tones, each from its darkest (standing up) to its palest (bent over by a wave)
 export const GRASS_TONES = bySeason(

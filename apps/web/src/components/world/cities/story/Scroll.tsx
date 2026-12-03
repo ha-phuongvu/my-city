@@ -201,7 +201,7 @@ type Props = MotionProps & {
 };
 
 export function Scroll({ place, inkPlace, name, sub, ...motion }: Props) {
-  const { model, part, toModel } = useParts("/models/scroll.glb");
+  const { model, part, toModel } = useParts("/models/world-map/scroll.glb");
   const light = useRoomLight();
   const still = useStill();
   const inCity = useInCity(CityId.Story);

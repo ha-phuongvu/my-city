@@ -8,8 +8,11 @@ export enum FlagColor {
 }
 
 export const FLAGS = {
-  [FlagColor.Red]: { src: "/models/survey-flag.glb", stripes: ["#b0463f", "#fff6e6"] },
-  [FlagColor.Blue]: { src: "/models/survey-flag-blue.glb", stripes: ["#4b9fc0", "#fff6e6"] },
+  [FlagColor.Red]: { src: "/models/world-map/survey-flag.glb", stripes: ["#b0463f", "#fff6e6"] },
+  [FlagColor.Blue]: {
+    src: "/models/world-map/survey-flag-blue.glb",
+    stripes: ["#4b9fc0", "#fff6e6"],
+  },
 };
 
 // the cloth in the prototype's units (surveyFlag at x = y = 0 on the ground at z 0.15): how long it

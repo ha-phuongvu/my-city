@@ -9,7 +9,7 @@ import { CHIMNEYS } from "../../constants/cities/story/Studio.constants";
 type Props = Pick<MotionProps, "speed" | "at"> & ThreeElements["group"];
 
 export function Studio({ speed, at, ...props }: Props) {
-  const { model, toModel } = useParts("/models/studio.glb");
+  const { model, toModel } = useParts("/models/story-city/studio.glb");
   return (
     <group {...props}>
       <primitive object={model} />

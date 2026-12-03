@@ -80,7 +80,7 @@ type Props = {
 };
 
 export function NameSign({ place, name, sub, later = false }: Props) {
-  const { model, toModel } = useParts("/models/name-sign.glb");
+  const { model, toModel } = useParts("/models/world-map/name-sign.glb");
   const light = useRoomLight();
   const fromModel = useMemo(() => toModel.clone().invert(), [toModel]);
   const face = useMemo(() => paintBoard(name, sub, later), [name, sub, later]);

@@ -30,7 +30,7 @@ const round = (i: number) => 9 + ((i * 37) % 8);
 const startAt = (i: number) => ((i * 53) % 97) / 97;
 
 export function Wildflowers(motion: MotionProps) {
-  const { model, part, toModel } = useParts("/models/wildflowers.glb");
+  const { model, part, toModel } = useParts("/models/story-city/wildflowers.glb");
   const light = useRoomLight();
 
   const clock = useCycle(16 * 9 * 13 * 11 * 15 * 7, motion);

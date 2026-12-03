@@ -293,7 +293,7 @@ type Props = MotionProps & {
 };
 
 export function MusicStand({ place, name, sub, ...motion }: Props) {
-  const { model, toModel } = useParts("/models/music-stand.glb");
+  const { model, toModel } = useParts("/models/world-map/music-stand.glb");
   const light = useRoomLight();
   const still = useStill();
   const hit = useCityHit(CityId.Music);

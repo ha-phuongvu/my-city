@@ -14,7 +14,7 @@ type Props = Pick<MotionProps, "speed" | "at"> &
   };
 
 export function Train({ from, to, speed = 1, at, ...props }: Props) {
-  const { model } = useParts("/models/train.glb");
+  const { model } = useParts("/models/story-city/train.glb");
   const still = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   const clock = useCycle(TRIP + WAIT, { speed: still ? 0 : speed });
   const body = useRef<Group>(null);

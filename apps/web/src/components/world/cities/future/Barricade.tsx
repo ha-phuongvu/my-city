@@ -116,7 +116,7 @@ type Props = MotionProps & {
 };
 
 export function Barricade({ place, name, sub, ...motion }: Props) {
-  const { model, toModel } = useParts("/models/barricade.glb");
+  const { model, toModel } = useParts("/models/world-map/barricade.glb");
   const light = useRoomLight();
   const still = useStill();
   const pointer = usePointer();
