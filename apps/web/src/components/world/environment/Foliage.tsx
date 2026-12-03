@@ -15,7 +15,7 @@ import { buildFoliage, fallingLeafTones } from "../utils/foliageMesh";
 import { AppleTrees } from "./AppleTrees";
 import { type Crown, FallingLeaves } from "./FallingLeaves";
 import { WIND_GLSL, windNoise } from "../utils/wind";
-import { OUTSKIRTS_TREES } from "../utils/outskirts";
+import { evergreen, OUTSKIRTS_TREES } from "../utils/outskirts";
 import { isWinter } from "../utils/season";
 import {
   type Apple,
@@ -43,9 +43,6 @@ function growApples(t: AppleTreePlacement): AppleTreePlacement {
     fallen: [...t.fallen, ...t.fallen.map(behind)].map(out),
   };
 }
-
-const evergreen = (t: TreePlacement) =>
-  isWinter() && ((Math.round(t.x * 13 + t.z * 7) % 3) + 3) % 3 === 0;
 
 const GROWN: Trees = {
   ...TREES,

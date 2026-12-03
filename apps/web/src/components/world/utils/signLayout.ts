@@ -14,6 +14,7 @@ const CARDS = {
   led: { at: [0, 0, 0.15], turn: 0, width: 2.4, height: 0.95 },
   board: { at: [0, 0, 0.15], turn: 0, width: 1.5, height: 1.9 },
   barricade: { at: [0, 0, 0.15], turn: -10, width: 2.3, height: 1.75 },
+  comic: { at: [0, 0, 0.15], turn: -22, width: 1.9, height: 2.2 },
 } satisfies Record<string, Card>;
 
 function cardToMap(
@@ -53,7 +54,7 @@ const place = (
 export type SignAt =
   | { kind: SignKind.Scroll; name: string; sub: string; place: Matrix4; inkPlace: Matrix4 }
   | {
-      kind: SignKind.Stand | SignKind.Led | SignKind.Board;
+      kind: SignKind.Stand | SignKind.Led | SignKind.Board | SignKind.Comic;
       name: string;
       sub: string;
       later: boolean;
@@ -67,36 +68,42 @@ export function signsAt(): SignAt[] {
       kind: SignKind.Scroll,
       name: "Story City",
       sub: "Open now",
-      place: place(CARDS.scroll, -10.0886, -6.8431, G, -22, 2.0, 2.7),
-      inkPlace: place(CARDS.inkwell, -9.028, -7.833, G + 0.035, 0),
+      place: place(CARDS.scroll, -9.8464, -6.1785, G, -22, 2.0, 2.7),
+      inkPlace: place(CARDS.inkwell, -8.5458, -7.1684, G + 0.035, 0),
     },
     {
       kind: SignKind.Stand,
       name: "Music City",
       sub: "Open now",
       later: false,
-      place: place(CARDS.stand, -12.3805, -31.0163, G, 22),
+      place: place(CARDS.stand, -12.0484, -30.3834, G, 22),
     },
     {
       kind: SignKind.Board,
       name: "Movie City",
       sub: "Opens later",
       later: true,
-      place: place(CARDS.board, 27.3892, 0.6094, G, -22, 1.8, 2.2),
+      place: place(CARDS.board, 27.629, 0.2494, G, -22, 1.8, 2.2),
     },
     {
       kind: SignKind.Led,
       name: "Game City",
       sub: "Opens later",
       later: true,
-      place: place(CARDS.led, -23.2145, 24.4616, G, -22, 2.6, 1.05),
+      place: place(CARDS.led, -22.6116, 25.0572, G, -22, 2.6, 1.05),
     },
-
+    {
+      kind: SignKind.Comic,
+      name: "Comic City",
+      sub: "Future city",
+      later: true,
+      place: place(CARDS.comic, -42.6057, -3.4548, G, -22),
+    },
     {
       kind: SignKind.Barricade,
       name: "Future city",
       sub: "Under construction",
-      place: place(CARDS.barricade, 14.066, 13.6489, G + 0.02, -10),
+      place: place(CARDS.barricade, 13.4721, 14.2429, G + 0.02, -10),
     },
   ];
 }

@@ -6,6 +6,7 @@ import { preloadModel } from "../core/Model";
 import { CameraFlash } from "./movie/CameraFlash";
 import { FlowerBeds } from "./music/FlowerBeds";
 import { useParts } from "../utils/useParts";
+import { sceneryModelSrc } from "../utils/sceneryModel";
 import { PAPER } from "../constants/cities/Scenery.constants";
 import {
   SCENERY,
@@ -29,8 +30,7 @@ function fade(model: Object3D, amount: number) {
 }
 
 function Placed({ model, position, yaw, scale, fade: amount }: SceneryPlacement) {
-  const src = `/models/${model}.glb`;
-  const { model: copy } = useParts(src);
+  const { model: copy } = useParts(sceneryModelSrc(model));
   useLayoutEffect(() => {
     if (amount) fade(copy, amount);
   }, [copy, amount]);
@@ -52,4 +52,4 @@ export function Scenery() {
   );
 }
 
-for (const { model } of SCENERY) preloadModel(`/models/${model}.glb`);
+for (const { model } of SCENERY) preloadModel(sceneryModelSrc(model));

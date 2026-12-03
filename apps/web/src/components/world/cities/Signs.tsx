@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { Barricade } from "./future/Barricade";
+import { ComicSign } from "./comic/ComicSign";
 import { LedSign } from "./game/LedSign";
 import { MusicStand } from "./music/MusicStand";
 import { NameSign } from "./movie/NameSign";
@@ -37,6 +38,8 @@ export function Signs() {
             later={sign.later}
           />
         );
+      case SignKind.Comic:
+        return <ComicSign key={sign.name} place={sign.place} name={sign.name} sub={sign.sub} />;
       case SignKind.Barricade:
         return <Barricade key={sign.name} place={sign.place} name={sign.name} sub={sign.sub} />;
     }

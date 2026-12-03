@@ -13,8 +13,11 @@ import {
   ROUND_SIZE,
   SEED,
   WOODS,
+  WOODS_SPACE,
 } from "../constants/outskirts.constants";
+import { TREE_GROWTH } from "../constants/environment/Foliage.constants";
 import {
+  type Apple,
   type AppleTreePlacement,
   TREES,
   type TreePlacement,
@@ -159,7 +162,76 @@ function growWoods() {
   return { round: bare, pine, bush, apple };
 }
 
-export const OUTSKIRTS_TREES = growWoods();
+export const evergreen = (t: TreePlacement) =>
+  isWinter() && ((Math.round(t.x * 13 + t.z * 7) % 3) + 3) % 3 === 0;
+
+type Woods = ReturnType<typeof growWoods>;
+
+function spacedWoods(woods: Woods): Woods {
+  const { crown, least, gap, cell } = WOODS_SPACE;
+  const grid = new Map<string, [number, number, number][]>();
+  let most = 0;
+  const add = (x: number, z: number, r: number) => {
+    const k = `${Math.floor(x / cell)},${Math.floor(z / cell)}`;
+    const list = grid.get(k) ?? [];
+    list.push([x, z, r]);
+    grid.set(k, list);
+    most = Math.max(most, r);
+  };
+  const room = (x: number, z: number, r: number) => {
+    const n = Math.ceil((r + most + gap) / cell);
+    const ci = Math.floor(x / cell);
+    const cj = Math.floor(z / cell);
+    let best = r;
+    for (let i = ci - n; i <= ci + n; i++)
+      for (let j = cj - n; j <= cj + n; j++)
+        for (const [qx, qz, qr] of grid.get(`${i},${j}`) ?? [])
+          best = Math.min(best, Math.hypot(qx - x, qz - z) - qr - gap);
+    return best;
+  };
+  const tree = (kind: keyof typeof crown) => (t: TreePlacement) =>
+    add(t.x, t.z, crown[kind] * (t.s ?? 1) * TREE_GROWTH);
+  TREES.pine.forEach(tree("pine"));
+  TREES.round.forEach((t) => tree(evergreen(t) ? "pine" : "round")(t));
+  TREES.apple.forEach(tree("apple"));
+  TREES.bush
+    .filter((t) => t.y === undefined)
+    .forEach((t) => add(t.x, t.z, crown.bush * (t.s ?? 1)));
+
+  const plant = <T extends TreePlacement>(
+    kind: keyof typeof crown,
+    list: T[],
+    size: (t: T) => number,
+    shrink: (t: T, k: number) => T,
+  ) =>
+    list.flatMap((t) => {
+      const r = crown[kind] * size(t);
+      const fit = room(t.x, t.z, r);
+      if (fit < r * least) return [];
+      const k = Math.min(1, fit / r);
+      add(t.x, t.z, r * k);
+      return [shrink(t, k)];
+    });
+  const smaller = <T extends TreePlacement>(t: T, k: number): T => ({ ...t, s: (t.s ?? 1) * k });
+  const treeSize = (t: TreePlacement) => (t.s ?? 1) * TREE_GROWTH;
+  const round = plant("round", woods.round, treeSize, smaller);
+  const pine = plant("pine", woods.pine, treeSize, smaller);
+  const apple = plant("apple", woods.apple, treeSize, (t, k) => {
+    const about = ([x, y, z, color]: Apple): Apple => [
+      t.x + (x - t.x) * k,
+      y * k,
+      t.z + (z - t.z) * k,
+      color,
+    ];
+    return { ...t, s: t.s * k, hanging: t.hanging.map(about), fallen: t.fallen.map(about) };
+  });
+  const bush = plant("bush", woods.bush, (t) => t.s ?? 1, smaller);
+  return { round, pine, apple, bush };
+}
+
+const GROWN_WOODS = growWoods();
+
+export const OUTSKIRTS_TREES = spacedWoods(GROWN_WOODS);
 
 type XZ = [number, number];
 
@@ -171,10 +243,10 @@ function outskirtsCopies<T>(
 ): T[] {
   const r = rng(SEED + 4);
   const trees = [
-    ...OUTSKIRTS_TREES.round,
-    ...OUTSKIRTS_TREES.apple,
-    ...OUTSKIRTS_TREES.pine,
-    ...OUTSKIRTS_TREES.bush,
+    ...GROWN_WOODS.round,
+    ...GROWN_WOODS.apple,
+    ...GROWN_WOODS.pine,
+    ...GROWN_WOODS.bush,
   ];
   const out: T[] = [];
   const { spacing, edge } = PATCHES;

@@ -1,5 +1,5 @@
 // In winter no wild flowers grow on the map: where they would, the snow has drifted into piles (the
-// winter prototype's snowPile, artifact version 1795424148-535d). Pointed at (or tapped), only that pile
+// winter prototype's snowPile, artifact version 1796207056-da37). Pointed at (or tapped), only that pile
 // shows how it came: snow falling on the bare ground, then piling up little by little till it's whole.
 
 // every pile, generated from the prototype's buildWorld: [x, z, how far it reaches across x and z, its
@@ -11,7 +11,7 @@ export const PILES: [x: number, z: number, rx: number, rz: number, seed: number,
     [-31.579, 4.412, 1.004, 0.832, 2, 1],
     [-12.65, 9.942, 0.639, 0.633, 3, 2],
     [-10.066, 7.692, 0.99, 1.003, 4, 2],
-    [-1.921, -37.254, 1.66, 1.157, 5, 3],
+    [1.079, -37.254, 1.66, 1.157, 5, 3],
     [19.243, -16.712, 1.773, 1.773, 6, 4],
     [16.763, -19.846, 1.086, 1.052, 7, 4],
     [10.6, 4.044, 1.05, 0.749, 8, 5],

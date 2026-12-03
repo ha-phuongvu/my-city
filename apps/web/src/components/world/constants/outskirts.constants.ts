@@ -50,6 +50,20 @@ export const BUSHES = {
 };
 export const BUSH_COLORS = bySeason(["#568f52", "#a6c96c"], ["#3f6e57", "#6f9a74"]);
 
+// The woods as they're planted: no tree grows into another, nor into one of the map's own. In the
+// order they were grown (round trees, pines, apple trees, then the bushes), each is planted as big
+// as it was meant to be if its crown stays clear of every one planted before it, else smaller, as
+// big as the room it has (down to `least` of its size), else not at all. A tree's crown reaches
+// `crown` of its drawn size (grown TREE_GROWTH) round its trunk, a bush's of its own size; `gap` is
+// kept between crowns, and `cell` is how big a square the crowns are looked up by (the prototype's
+// WOODS_SPACE and spacedWoods)
+export const WOODS_SPACE = {
+  crown: { round: 0.8, apple: 0.92, pine: 0.7, bush: 0.96 },
+  least: 0.6,
+  gap: 0.1,
+  cell: 4,
+};
+
 // The patches of field flowers: a spot every `spacing` may have one (one in `share` do), as far as
 // `edge`, a step clear of the trees; each a copy of one of the prototype's (a big patch and two small ones)
 export const PATCHES = { spacing: 12, share: 0.6, edge: 120, clear: 3.5 };

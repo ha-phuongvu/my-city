@@ -13,4 +13,5 @@ export const FONTS = {
   script: '"Dancing Script", "Snell Roundhand", "Apple Chancery", "Brush Script MT", cursive',
   stencil: '"Saira Stencil One", "DIN Condensed", "Arial Narrow", Impact, sans-serif',
   music: '"Noto Music", "Apple Symbols", "Segoe UI Symbol", serif',
+  comic: '"Bangers", Impact, "Arial Black", sans-serif',
 };

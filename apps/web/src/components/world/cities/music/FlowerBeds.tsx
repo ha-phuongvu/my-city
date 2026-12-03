@@ -18,6 +18,7 @@ import { useCityHit, useInCity } from "../../utils/cityPointing";
 import { through } from "../../utils/cycle";
 import { usePlayWhilePointed, useStill } from "../../utils/pointing";
 import { useParts } from "../../utils/useParts";
+import { sceneryModelSrc } from "../../utils/sceneryModel";
 import { isWinter } from "../../utils/season";
 import { Cover, Flakes } from "../../utils/snowCover";
 import { setSnowCover } from "../../utils/wave";
@@ -198,7 +199,7 @@ export function FlowerBeds(placement: SceneryPlacement) {
 }
 
 function SnowyBeds({ model: name, position, yaw, scale, fade }: SceneryPlacement) {
-  const { model } = useParts(`/models/${name}.glb`);
+  const { model } = useParts(sceneryModelSrc(name));
   const still = useStill();
   const pointing = useInCity(CityId.Music);
   const hit = useCityHit(CityId.Music);
@@ -250,7 +251,7 @@ function SnowyBeds({ model: name, position, yaw, scale, fade }: SceneryPlacement
 }
 
 function GrowingBeds({ model: name, position, yaw, scale, fade }: SceneryPlacement) {
-  const { model } = useParts(`/models/${name}.glb`);
+  const { model } = useParts(sceneryModelSrc(name));
   const still = useStill();
   const pointing = useInCity(CityId.Music);
   const hit = useCityHit(CityId.Music);

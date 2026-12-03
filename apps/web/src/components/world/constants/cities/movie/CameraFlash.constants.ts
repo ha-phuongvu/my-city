@@ -2,12 +2,13 @@
 // the flash's timing, and how big and bright its parts are.
 
 // Movie City's film camera's big lens (the middle of its glass) and the spot its beam of light reaches,
-// on the map: the prototype's cameraLens and its flash fx, taken into the site's units as the map is
-// ((x, y, z) → (x, z − 0.15, y)), with Movie City grown 1.35 times. The prototype's beam runs on 5.4 to
-// [27.1421, 0.6685, 3.5554], drawn over the picture, but in 3D that goes through the city's name board
-// standing in front of the camera, so it ends where it meets the board, 3.45 out (0.64 of the way)
-export const LENS = [26.2391, 2.1685, -1.5656] as const;
-export const AIM = [26.8153, 1.2114, 1.7021] as const;
+// on the map: the prototype's cameraLens and its flash fx (artifact version 1796207052-e877), taken
+// into the site's units as the map is ((x, y, z) → (x, z − 0.15, y)), with Movie City grown 1.35
+// times. The prototype's beam runs on 5.4 to [27.7421, 0.6685, 3.5554], drawn over the picture, but in
+// 3D that goes through the city's name board standing in front of the camera, so it ends where it
+// meets the board, 2.39 out (0.44 of the way)
+export const LENS = [26.8392, 2.1685, -1.5656] as const;
+export const AIM = [27.2388, 1.5046, 0.7009] as const;
 
 // As the prototype's .fx-flash: two quick flashes from the lens (a white burst and a four-point glint),
 // then the beam of warm light comes up and flickers like a projector's, over 3.4 s. While the city is

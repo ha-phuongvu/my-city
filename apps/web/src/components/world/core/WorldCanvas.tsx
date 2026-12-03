@@ -37,7 +37,7 @@ import { River } from "../environment/River";
 import { Scenery } from "../cities/Scenery";
 import { Signs } from "../cities/Signs";
 import { SurveyFlags } from "../cities/future/SurveyFlags";
-import { Symbols } from "../cities/Symbols";
+import { Houses } from "../cities/Houses";
 import { WindLines } from "../environment/WindLines";
 import {
   CAM_Y,
@@ -437,9 +437,9 @@ export default function WorldCanvas({ label, opening, frame, onProgress, onShown
 
             {!isWinter() && <Pond />}
             {!isWinter() && <River />}
-            <Symbols />
             <Signs />
           </group>
+          <Houses />
           <WorldProps />
           <PlazaWall />
           <Scenery />
