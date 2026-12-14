@@ -5,6 +5,8 @@ import {
   BACK,
   BLOCKED,
   DECK,
+  END,
+  JUMP,
   AT_MARK,
   HAND_EVENTS,
   LENGTH_MARK,
@@ -24,6 +26,8 @@ export type PlayerWords = {
   pause: string;
   previous: string;
   next: string;
+  back: string;
+  forward: string;
   empty: string;
   seek: string;
   at: string;
@@ -190,6 +194,16 @@ export default function RecordPlayer({ words }: { words: PlayerWords }) {
       return;
     }
     load((song + d + PLAYLIST.length) % PLAYLIST.length, going, true);
+  };
+
+  const jump = (d: number) => {
+    const a = audio.current;
+    if (!a) return;
+    const length = Number.isFinite(a.duration) ? a.duration : 0;
+    const at = a.currentTime + d;
+    a.currentTime = Math.max(0, length ? Math.min(length - END, at) : at);
+    showTime();
+    tick();
   };
 
   useEffect(() => {
@@ -368,6 +382,34 @@ export default function RecordPlayer({ words }: { words: PlayerWords }) {
         </button>
         <button
           type="button"
+          className="rp-jump"
+          aria-label={words.back}
+          disabled={!current}
+          onClick={() => jump(-JUMP)}
+        >
+          <svg viewBox="0 0 14 14" aria-hidden="true">
+            <path
+              d="M3.1 5.2 A4.6 4.6 0 1 1 2.6 8.6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M1.2 2.6 L3.4 5.6 L6.2 3.9"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <text x="7.4" y="9.7" className="rp-jump-by">
+              {JUMP}
+            </text>
+          </svg>
+        </button>
+        <button
+          type="button"
           className="rp-main"
           aria-label={state === PlayState.Playing ? words.pause : words.play}
           disabled={!current}
@@ -393,6 +435,34 @@ export default function RecordPlayer({ words }: { words: PlayerWords }) {
                 strokeLinejoin="round"
               />
             )}
+          </svg>
+        </button>
+        <button
+          type="button"
+          className="rp-jump"
+          aria-label={words.forward}
+          disabled={!current}
+          onClick={() => jump(JUMP)}
+        >
+          <svg viewBox="0 0 14 14" aria-hidden="true">
+            <path
+              d="M10.9 5.2 A4.6 4.6 0 1 0 11.4 8.6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M12.8 2.6 L10.6 5.6 L7.8 3.9"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <text x="6.6" y="9.7" className="rp-jump-by">
+              {JUMP}
+            </text>
           </svg>
         </button>
         <button type="button" aria-label={words.next} disabled={!current} onClick={() => skip(1)}>

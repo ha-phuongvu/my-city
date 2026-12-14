@@ -4,12 +4,15 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import {
   Box3,
+  type BufferAttribute,
   BufferGeometry,
   CanvasTexture,
   DoubleSide,
   Float32BufferAttribute,
   type Mesh,
   MeshStandardMaterial,
+  Color,
+  Group,
   type Object3D,
   SRGBColorSpace,
   Vector3,
@@ -17,9 +20,17 @@ import {
 import { CITIES, type City } from "../constants/layout.constants";
 import { preloadModel } from "../core/Model";
 import { useParts } from "../utils/useParts";
-import { useCityHit } from "../utils/cityPointing";
+import { useCityHit, useInCity } from "../utils/cityPointing";
+import { dressRoom, type Room } from "../utils/houseRoom";
+import { risen } from "../utils/wave";
+import { startBell } from "../utils/bell";
+import { easeInOutCubic } from "../utils/curves";
+import { HouseLamps } from "./HouseLamps";
 import {
+  CHASE,
+  DOORS,
   FLAGS,
+  FULL,
   HOUR_HAND_DRAWN_AT,
   LABEL_LIFT,
   LABEL_SCALE,
@@ -31,6 +42,8 @@ import {
   PAPER,
   SEASON_PREFIX,
 } from "../constants/cities/Houses.constants";
+import { SPILL } from "../constants/houseRoom.constants";
+import { useStill } from "../utils/pointing";
 
 type P3 = [number, number, number];
 
@@ -49,6 +62,22 @@ type Line = {
 type Label = { label: { w: number; h: number; lines: Line[] }; corners: P3[]; fade: number };
 
 type Hand = { part: Object3D; pivot: Vector3; axis: Vector3 };
+
+type Leaf = { pivot: Group; side: number; out: boolean };
+
+type Spinner = { pivot: Group; speed: number };
+
+type Ray = { colors: BufferAttribute; lit: Float32Array; out: Float32Array; shown: number };
+
+type Doors = {
+  leaves: Leaf[];
+  spinners: Spinner[];
+  rays: Ray[];
+  room: Room | null;
+  anchor: Vector3;
+  open: number;
+  up: boolean;
+};
 
 const srcOf = (city: City) => `${MODELS}${SEASON_PREFIX}${city.house.model}.glb`;
 
@@ -128,10 +157,110 @@ function turn({ part, pivot, axis }: Hand, angle: number) {
   part.position.copy(pivot).sub(pivot.clone().applyQuaternion(part.quaternion));
 }
 
+function hang(part: Object3D, [x, , z]: P3): Group {
+  const pivot = new Group();
+  pivot.position.set(x, 0, z);
+  part.parent?.add(pivot);
+  part.position.set(-x, 0, -z);
+  pivot.add(part);
+  return pivot;
+}
+
+function rayOf(part: Object3D): Ray {
+  const colors = (part as Mesh).geometry.getAttribute("color") as BufferAttribute;
+  const out = Float32Array.from(colors.array);
+  const lit = Float32Array.from(out);
+  const cream = new Color(CHASE.lit);
+  for (let v = 0; v < colors.count; v++) {
+    lit[v * 4] = cream.r * FULL;
+    lit[v * 4 + 1] = cream.g * FULL;
+    lit[v * 4 + 2] = cream.b * FULL;
+  }
+  return { colors, lit, out, shown: -1 };
+}
+
+function light(ray: Ray, on: number) {
+  if (Math.abs(on - ray.shown) < CHASE.change) return;
+  ray.shown = on;
+  const array = ray.colors.array;
+  for (let i = 0; i < array.length; i++)
+    array[i] = Math.round(ray.out[i] + (ray.lit[i] - ray.out[i]) * on);
+  ray.colors.needsUpdate = true;
+}
+
+function moveDoors(
+  doors: Doors,
+  eye: Vector3,
+  t: number,
+  dt: number,
+  inCity: boolean,
+  still: boolean,
+) {
+  if (!doors.up && risen(doors.anchor, eye) >= 1) doors.up = true;
+  const want = inCity ? 1 : 0;
+  doors.open = still
+    ? want
+    : want > doors.open
+      ? Math.min(want, doors.open + dt / DOORS.time)
+      : Math.max(want, doors.open - dt / DOORS.time);
+  const a = easeInOutCubic(doors.open);
+  for (const leaf of doors.leaves)
+    leaf.pivot.rotation.y = leaf.out ? leaf.side * DOORS.out * a : -leaf.side * DOORS.turn * a;
+  for (const spinner of doors.spinners) {
+    const to = inCity && !still ? DOORS.speed : 0;
+    const step = (DOORS.speed / DOORS.ease) * dt;
+    spinner.speed =
+      to > spinner.speed ? Math.min(to, spinner.speed + step) : Math.max(to, spinner.speed - step);
+    spinner.pivot.rotation.y += spinner.speed * dt;
+  }
+  if (doors.room) {
+    doors.room.group.visible = doors.open > DOORS.open || (doors.spinners.length > 0 && doors.up);
+    if (doors.room.spill) doors.room.spill.opacity = SPILL.most * a;
+  }
+  if (!doors.up) return;
+  const n = doors.rays.length;
+  const head = (t / CHASE.step) % n;
+  doors.rays.forEach((ray, k) => {
+    const behind = (head - k + n) % n;
+    light(ray, still ? 1 : Math.max(0, 1 - Math.max(0, behind - CHASE.hold) / CHASE.tail));
+  });
+}
+
+const dressed = new WeakMap<Object3D, Doors>();
+
+function doorsOf(
+  model: Object3D,
+  part: (name: string) => Object3D | undefined,
+  partsNamed: (prefix: string) => Object3D[],
+  city: City,
+): Doors {
+  const known = dressed.get(model);
+  if (known) return known;
+  const doors: Doors = {
+    leaves: partsNamed("leaf-").map((leaf) => ({
+      pivot: hang(leaf, leaf.userData.hinge as P3),
+      side: leaf.userData.leaf as number,
+      out: !!leaf.userData.out,
+    })),
+    spinners: partsNamed("spin-").map((spin) => ({
+      pivot: hang(spin, spin.userData.axis as P3),
+      speed: 0,
+    })),
+    rays: partsNamed("chase-").map(rayOf),
+    room: dressRoom(model, part, partsNamed),
+    anchor: new Vector3(city.house.at[0], 0, city.house.at[1]),
+    open: 0,
+    up: false,
+  };
+  dressed.set(model, doors);
+  return doors;
+}
+
 function House({ city, first }: { city: City; first: number }) {
   const { model, part, partsNamed } = useParts(srcOf(city));
   const hit = useCityHit(city.id);
-  const still = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+  const inCity = useInCity(city.id);
+  const still = useStill();
 
   const box = useMemo(() => {
     const bounds = new Box3().setFromObject(model);
@@ -169,6 +298,16 @@ function House({ city, first }: { city: City; first: number }) {
     () => partsNamed("label-").map((label) => card(label, label.userData as Label)),
     [partsNamed],
   );
+
+  const doors = useMemo(
+    () => doorsOf(model, part, partsNamed, city),
+    [model, part, partsNamed, city],
+  );
+  useEffect(() => () => doors.room?.dispose(), [doors]);
+
+  const glasses = useMemo(() => partsNamed("lamp-") as Mesh[], [partsNamed]);
+
+  useEffect(() => (hands.length ? startBell() : undefined), [hands]);
   useEffect(
     () => () => {
       for (const mesh of cards) {
@@ -180,8 +319,9 @@ function House({ city, first }: { city: City; first: number }) {
     [cards],
   );
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }, delta) => {
     const t = clock.elapsedTime;
+    moveDoors(doors, camera.position, t, Math.min(0.1, delta), inCity, still);
     for (const flag of flags) fly(flag.mesh, still ? 0 : (t + flag.lead) / flag.period);
     if (hands.length) {
       const now = new Date();
@@ -205,6 +345,7 @@ function House({ city, first }: { city: City; first: number }) {
       </mesh>
       <group position={[city.house.at[0], 0, city.house.at[1]]}>
         <primitive object={model} />
+        {glasses.length > 0 && <HouseLamps glasses={glasses} at={city.house.at} />}
         <mesh position={box.center} {...hit}>
           <boxGeometry args={box.size} />
           <meshBasicMaterial visible={false} />

@@ -7,6 +7,7 @@ import {
   APPLE_STALK,
   BARE,
   BARE_GARDEN,
+  RIDGE,
   CrownShape,
   FADE,
   GROUND,
@@ -520,39 +521,235 @@ function limb(m: Mesh, a: V3, b: V3, r0: number, r1: number, color: string, n = 
   const out = (t: number) => add(mul(e1, Math.cos(t)), mul(e2, Math.sin(t)));
   for (let i = 0; i < n; i++) {
     const [o0, o1] = [out((i / n) * Math.PI * 2), out(((i + 1) / n) * Math.PI * 2)];
-    const c = unit(add(o0, o1))[2] > BARE.snowy ? BARE.snow : color;
     m.smoothFace(
       [add(a, mul(o0, r0)), add(a, mul(o1, r0)), add(b, mul(o1, r1)), add(b, mul(o0, r1))],
       [o0, o1, o1, o0],
-      [c, c, c, c],
+      [color, color, color, color],
     );
   }
+}
+
+type Rib = { p: V3; n: V3; up: V3 };
+
+function snowRidge(
+  m: Mesh,
+  path: [V3, number][],
+  deep: (r: number) => number,
+  r: () => number,
+  [t0, t1]: [number, number],
+  lump: number,
+  [K, M]: readonly number[] = RIDGE.pieces,
+) {
+  const phase = r() * 6.28;
+  const segs: { i: number; l: number; from: number }[] = [];
+  let L = 0;
+  for (let i = 0; i + 1 < path.length; i++) {
+    const l = Math.hypot(...add(path[i + 1][0], mul(path[i][0], -1)));
+    segs.push({ i, l, from: L });
+    L += l;
+  }
+  const lieOf = (d: V3) => {
+    const f = Math.hypot(d[0], d[1]);
+    if (f < RIDGE.flat) return 0;
+    return ((f - RIDGE.flat) / (1 - RIDGE.flat)) ** 0.8 * Math.min(1, Math.max(0, 1 + 2 * d[2]));
+  };
+  const along = (g: (typeof segs)[number]) => unit(add(path[g.i + 1][0], mul(path[g.i][0], -1)));
+  if (!segs.some((g) => lieOf(along(g)) > 0.05)) return;
+  const ribs: Rib[][] = [];
+  for (let k = 0; k <= K; k++) {
+    const u = k / K;
+    const at = (t0 + (t1 - t0) * u) * L;
+    const g = segs.find((q) => at <= q.from + q.l + 1e-9) ?? segs[segs.length - 1];
+    const f = Math.min(1, Math.max(0, (at - g.from) / g.l));
+    const [A, B] = [path[g.i], path[g.i + 1]];
+    const d = along(g);
+    const pt = add(A[0], mul(add(B[0], mul(A[0], -1)), f));
+    const rr = A[1] + (B[1] - A[1]) * f;
+    const up = unit(add([0, 0, 1], mul(d, -d[2])));
+    const side = unit(cross(d, up));
+    const env = Math.sin(Math.PI * u) ** 0.45;
+    const lie = lieOf(d);
+    const h0 =
+      deep(rr) *
+      lie *
+      (0.78 +
+        0.16 * Math.sin(phase + at / lump) +
+        0.08 * Math.sin(phase * 2.3 + (at / lump) * 2.7));
+    const thin = (env * Math.min(1, lie * 4)) ** 0.3;
+    const w = Math.max(1e-4, Math.max(rr * (1.05 + 0.2 * lie), h0 * 0.75) * thin);
+    const h = Math.max(1e-4, Math.min(h0 * env, w * 1.1));
+    const c = add(pt, mul(up, rr * RIDGE.lift));
+    ribs.push(
+      Array.from({ length: M + 1 }, (_, j) => {
+        const th = -Math.PI / 2 + (j / M) * Math.PI;
+        const cs = Math.cos(th) ** 0.75;
+        return {
+          p: add(c, add(mul(side, w * Math.sin(th)), mul(up, h * cs))),
+          n: unit(add(mul(side, Math.sin(th) / w), mul(up, Math.max(0.05, Math.cos(th)) / h))),
+          up,
+        };
+      }),
+    );
+  }
+  const snow = BARE.snow;
+  for (let i = 0; i < K; i++) {
+    for (let j = 0; j < M; j++) {
+      const q = [ribs[i][j], ribs[i + 1][j], ribs[i + 1][j + 1], ribs[i][j + 1]];
+      m.smoothFace(
+        q.map((v) => v.p),
+        q.map((v) => v.n),
+        [snow, snow, snow, snow],
+      );
+    }
+    const down = mul(ribs[i][0].up, -1);
+    m.face([ribs[i][0].p, ribs[i][M].p, ribs[i + 1][M].p, ribs[i + 1][0].p], down, snow);
+  }
+}
+
+function snowLump(m: Mesh, c: V3, R: number, flat: number, r: () => number, small = false) {
+  const N = small ? 8 : 10;
+  const rises = (small ? [0, 0.55, 1] : [0, 0.4, 0.75, 1]).map((k) => (k * Math.PI) / 2);
+  const wobble = Array.from({ length: N }, () => 0.85 + r() * 0.3);
+  const rings = rises.map((e) =>
+    Array.from({ length: N }, (_, j) => {
+      const a = (j / N) * Math.PI * 2;
+      const k = Math.cos(e) * wobble[j];
+      return {
+        p: [
+          c[0] + R * k * Math.cos(a),
+          c[1] + R * k * Math.sin(a),
+          c[2] + R * flat * Math.sin(e),
+        ] as V3,
+        n: unit([
+          (Math.cos(e) * Math.cos(a)) / R,
+          (Math.cos(e) * Math.sin(a)) / R,
+          Math.sin(e) / (R * flat),
+        ]),
+      };
+    }),
+  );
+  const snow = BARE.snow;
+  for (let i = 0; i + 1 < rises.length; i++) {
+    const last = i + 1 === rises.length - 1;
+    for (let j = 0; j < N; j++) {
+      const q = [
+        rings[i][j],
+        rings[i][(j + 1) % N],
+        rings[i + 1][(j + 1) % N],
+        rings[i + 1][j],
+      ].slice(0, last ? 3 : 4);
+      m.smoothFace(
+        q.map((v) => v.p),
+        q.map((v) => v.n),
+        q.map(() => snow),
+      );
+    }
+  }
+  m.face(rings[0].map((v) => v.p).reverse(), [0, 0, -1], snow);
 }
 
 function bareTree(m: Mesh, x: number, y: number, z: number, s = 1, wide = false) {
   const B = BARE;
   const r = rng((Math.round(x * 97 + y * 53) * 2654435761) >>> 0);
   const top = z + (wide ? 0.6 : 0.72) * s;
-  frustum(m, x, y, z, 0.12 * s, top, 0.085 * s, B.bark, 12);
+  const deep = (rr: number) => B.depth[0] * rr + B.depth[1] * s * Math.min(1, rr / (0.025 * s));
+  const puff = 0.017 * s;
+  const lump = RIDGE.lump * s;
+  const snowy = m.snowy;
+  const bark = (draw: () => void) => {
+    m.snowy = false;
+    draw();
+    m.snowy = snowy;
+  };
+  bark(() => frustum(m, x, y, z, 0.12 * s, top, 0.085 * s, B.bark, 12));
+  const frame = (dir: V3): [V3, V3] => {
+    const e1 = unit(Math.abs(dir[2]) < 0.95 ? cross(dir, [0, 0, 1]) : cross(dir, [1, 0, 0]));
+    return [e1, cross(dir, e1)];
+  };
 
   const grow = (a: V3, dir: V3, len: number, r0: number, depth: number) => {
-    const b = add(a, mul(dir, len));
-    const r1 = r0 * 0.6;
-    limb(m, a, b, r0, r1, depth ? B.twig : B.bark, depth > 1 ? 5 : 6);
-    if (depth >= 2) return;
-    const e1 = unit(Math.abs(dir[2]) < 0.95 ? cross(dir, [0, 0, 1]) : cross(dir, [1, 0, 0]));
-    const e2 = cross(dir, e1);
+    const color = depth ? B.twig : B.bark;
+    const sides = depth > 1 ? 4 : depth ? 5 : 6;
+    if (depth >= 2) {
+      const b = add(a, mul(dir, len));
+      const [rt, r1] = [r0 * 0.75, r0 * 0.16];
+      bark(() => limb(m, a, b, rt, r1, color, sides));
+      snowRidge(
+        m,
+        [
+          [a, rt],
+          [b, r1],
+        ],
+        deep,
+        r,
+        [0.06, 0.92],
+        lump,
+        RIDGE.twig,
+      );
+      if (r() < B.puff)
+        snowLump(m, add(b, [0, 0, r1 * 0.5]), puff * (0.8 + r() * 0.5), 0.7, r, true);
+      return;
+    }
+    const flat = Math.hypot(dir[0], dir[1]);
+    const d2 = unit(add(dir, [0, 0, -B.droop * flat]));
+    const mid = add(a, mul(dir, len * 0.52));
+    const b = add(mid, mul(d2, len * 0.48));
+    const [rm, r1] = [r0 * 0.8, r0 * 0.6];
+    bark(() => {
+      limb(m, a, mid, r0, rm, color, sides);
+      limb(m, mid, b, rm, r1, color, sides);
+    });
+    snowRidge(
+      m,
+      [
+        [a, r0],
+        [mid, rm],
+        [b, r1],
+      ],
+      deep,
+      r,
+      [0.05, 0.97],
+      lump,
+    );
+    if (depth === 1) {
+      const n = B.sprigs[0] + Math.floor(r() * (B.sprigs[1] - B.sprigs[0] + 1));
+      const [e1, e2] = frame(dir);
+      for (let i = 0; i < n; i++) {
+        const t = 0.25 + (0.65 * (i + r() * 0.8)) / n;
+        const p =
+          t < 0.52
+            ? add(a, mul(add(mid, mul(a, -1)), t / 0.52))
+            : add(mid, mul(add(b, mul(mid, -1)), (t - 0.52) / 0.48));
+        const turn = r() * Math.PI * 2;
+        const sd = unit(
+          add(add(mul(e1, Math.cos(turn)), mul(e2, Math.sin(turn))), [0, 0, 1.3 + r() * 0.8]),
+        );
+        const q = add(p, mul(sd, len * (0.4 + r() * 0.25)));
+        const rs = r0 * 0.22;
+        bark(() => limb(m, p, q, rs, rs * 0.2, B.twig, 4));
+        if (r() < B.puff * 0.75)
+          snowLump(m, add(q, [0, 0, rs * 0.1]), puff * (0.7 + r() * 0.4), 0.75, r, true);
+      }
+    }
+    const [e1, e2] = frame(d2);
     const k = B.split[depth];
     const turn0 = r() * Math.PI * 2;
     for (let i = 0; i < k; i++) {
       const turn = turn0 + (i / k) * Math.PI * 2 + (r() - 0.5) * 0.6;
       const open = B.open[0] + r() * B.open[1];
       const side = add(mul(e1, Math.cos(turn)), mul(e2, Math.sin(turn)));
-      const next = unit(add(add(mul(dir, Math.cos(open)), mul(side, Math.sin(open))), [0, 0, 0.2]));
-      grow(b, next, len * (B.shorter[0] + r() * B.shorter[1]), r1, depth + 1);
+      const nd0 = unit(
+        add(add(mul(d2, Math.cos(open)), mul(side, Math.sin(open))), [0, 0, depth ? 0.02 : 0.05]),
+      );
+      const nd: V3 =
+        nd0[2] < -0.2 ? unit([nd0[0], nd0[1], -0.2 * Math.hypot(nd0[0], nd0[1])]) : nd0;
+      const shorter = depth
+        ? B.shorter[0] + 0.2 + r() * B.shorter[1]
+        : B.shorter[0] + r() * B.shorter[1];
+      grow(b, nd, len * shorter, r1, depth + 1);
     }
-
-    if (depth === 0) blob(m, b[0], b[1], b[2] + r1 * 0.9, r1 * 2.4, B.snow, 8, 0.2, 0.55);
+    if (Math.hypot(d2[0], d2[1]) > 0.3 || depth === 0)
+      snowLump(m, add(b, [0, 0, r1 * 0.85]), r1 * (depth ? 1.15 : 1.3), 0.5, r);
   };
   const n = B.limbs + (wide || r() < 0.5 ? 1 : 0);
   const a0 = r() * Math.PI * 2;

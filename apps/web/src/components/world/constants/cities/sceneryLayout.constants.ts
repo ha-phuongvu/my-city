@@ -1,8 +1,9 @@
 // Where the scenery models stand on the world map, as the current prototype's buildWorld() puts them
-// (artifact version 1796207052-e877, winter 1796207056-da37, its cities grown 1.35 times; since the
-// cities became grand houses nothing on a lawn stands in anything else, so the toy blocks, the camera
-// and the marquee are set down on the nearest clear spot, and the bunting's poles, the film strip and
-// the flower beds go round the houses). Each is its card's own GLB, moved,
+// (artifact version 1796532636-65e8, winter 1796532640-173a, its cities grown 1.35 times; since the
+// cities became grand houses nothing on a lawn stands in anything else, so the toy blocks and the
+// camera are set down on the nearest clear spot, and the bunting's poles, the film strip and the
+// flower beds go round the houses; the marquee that stood on Movie City's lawn is its name sign now,
+// in Signs). Each is its card's own GLB, moved,
 // turned (about the up axis, radians) and scaled to fall exactly on the shapes the prototype draws there. The bunting, film strip, flower
 // beds and stone bridge are built from the map's own copies, which differ from their cards, so they
 // stand as they are (the beds each moved out from Music City's middle as their bed in the prototype
@@ -21,7 +22,6 @@ export enum SceneryModel {
   FlowerBed = "flower-bed",
   FilmStrip = "film-strip",
   Camera = "camera",
-  Marquee = "marquee",
   Blueprint = "blueprint",
   Scaffold = "scaffold",
   StoneBridge = "stone-bridge",
@@ -68,13 +68,6 @@ export const SCENERY: SceneryPlacement[] = [
     position: [26.5803, 0.035, -2.0196],
     yaw: 0,
     scale: 1.7,
-    fade: 0.05,
-  },
-  {
-    model: SceneryModel.Marquee,
-    position: [24.0455, 0.035, 3.8335],
-    yaw: 0,
-    scale: 1.9,
     fade: 0.05,
   },
   // the future-city plot

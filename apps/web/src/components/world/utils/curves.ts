@@ -28,3 +28,8 @@ export function bezier(x1: number, y1: number, x2: number, y2: number): (x: numb
     return along(y1, y2, (lo + hi) / 2);
   };
 }
+
+export function easeInOutCubic(t: number): number {
+  const k = Math.min(1, Math.max(0, t));
+  return k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+}

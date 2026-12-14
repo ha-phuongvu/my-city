@@ -25,6 +25,8 @@
       "pause": "Pause",
       "previous": "Previous song",
       "next": "Next song",
+      "back": "Back 5 seconds",
+      "forward": "Forward 5 seconds",
       "empty": "No songs yet",
       "seek": "Song position",
       "at": "{at} of {length}"

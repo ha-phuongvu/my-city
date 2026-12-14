@@ -3,7 +3,7 @@
   right: 14px;
   bottom: 14px;
   z-index: 20;
-  width: 152px;
+  width: 176px;
   padding: 10px 10px 9px;
   box-sizing: border-box;
   border-radius: 18px;
@@ -23,6 +23,10 @@
   display: block;
   width: 100%;
   height: auto;
+}
+.rp-player > svg {
+  width: 132px;
+  margin: 0 auto;
 }
 .rp-song {
   margin: 4px 0 6px;
@@ -115,11 +119,11 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 .rp-player button {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   display: grid;
   place-items: center;
@@ -130,8 +134,19 @@
   cursor: pointer;
 }
 .rp-player button svg {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
+}
+.rp-player .rp-jump svg {
+  width: 15px;
+  height: 15px;
+}
+.rp-jump-by {
+  font:
+    700 5.6px system-ui,
+    sans-serif;
+  text-anchor: middle;
+  fill: currentColor;
 }
 .rp-player button:hover {
   background: #f6ead3;
@@ -145,8 +160,8 @@
   cursor: default;
 }
 .rp-player .rp-main {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   background: #b4862b;
   border-color: #b4862b;
   color: #fffaf0;

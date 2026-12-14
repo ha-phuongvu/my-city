@@ -5,6 +5,7 @@ import {
   MeshDepthMaterial,
   type Object3D,
   Vector2,
+  type Vector3,
   type WebGLProgramParametersWithUniforms,
 } from "three";
 import { GROUND_Y, PAPER, SNOW, WAVE } from "../constants/wave.constants";
@@ -182,4 +183,13 @@ export function waveDone(root: Object3D) {
       lent.delete(object);
     }
   });
+}
+
+export function risen(at: Vector3, eye: Vector3): number {
+  const { waveC, waveR, waveW, waveG } = WAVE_UNIFORMS;
+  const k = Math.max(0, at.y - waveG.value) / Math.max(0.001, eye.y - at.y);
+  const x = at.x + (at.x - eye.x) * k;
+  const z = at.z + (at.z - eye.z) * k;
+  const shown = (waveR.value - Math.hypot(x - waveC.value.x, z - waveC.value.y)) / waveW.value;
+  return Math.min(1, Math.max(0, shown));
 }

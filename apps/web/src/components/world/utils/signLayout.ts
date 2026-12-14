@@ -12,7 +12,6 @@ const CARDS = {
   inkwell: { at: [1.35, -0.75, 0.15], turn: 0, width: 1, height: 1 },
   stand: { at: [0, 0, 0.15], turn: -22, width: 1.9, height: 2.3 },
   led: { at: [0, 0, 0.15], turn: 0, width: 2.4, height: 0.95 },
-  board: { at: [0, 0, 0.15], turn: 0, width: 1.5, height: 1.9 },
   barricade: { at: [0, 0, 0.15], turn: -10, width: 2.3, height: 1.75 },
   comic: { at: [0, 0, 0.15], turn: -22, width: 1.9, height: 2.2 },
 } satisfies Record<string, Card>;
@@ -54,12 +53,12 @@ const place = (
 export type SignAt =
   | { kind: SignKind.Scroll; name: string; sub: string; place: Matrix4; inkPlace: Matrix4 }
   | {
-      kind: SignKind.Stand | SignKind.Led | SignKind.Board | SignKind.Comic;
+      kind: SignKind.Stand | SignKind.Led | SignKind.Comic;
       name: string;
       sub: string;
-      later: boolean;
       place: Matrix4;
     }
+  | { kind: SignKind.Marquee; name: string; sub: string }
   | { kind: SignKind.Barricade; name: string; sub: string; place: Matrix4 };
 
 export function signsAt(): SignAt[] {
@@ -75,28 +74,19 @@ export function signsAt(): SignAt[] {
       kind: SignKind.Stand,
       name: "Music City",
       sub: "Open now",
-      later: false,
       place: place(CARDS.stand, -12.0484, -30.3834, G, 22),
     },
-    {
-      kind: SignKind.Board,
-      name: "Movie City",
-      sub: "Opens later",
-      later: true,
-      place: place(CARDS.board, 27.629, 0.2494, G, -22, 1.8, 2.2),
-    },
+    { kind: SignKind.Marquee, name: "Movie City", sub: "Opens later" },
     {
       kind: SignKind.Led,
       name: "Game City",
       sub: "Opens later",
-      later: true,
       place: place(CARDS.led, -22.6116, 25.0572, G, -22, 2.6, 1.05),
     },
     {
       kind: SignKind.Comic,
       name: "Comic City",
       sub: "Future city",
-      later: true,
       place: place(CARDS.comic, -42.6057, -3.4548, G, -22),
     },
     {

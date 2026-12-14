@@ -33,6 +33,8 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             pause: p("pause"),
             previous: p("previous"),
             next: p("next"),
+            back: p("back"),
+            forward: p("forward"),
             empty: p("empty"),
             seek: p("seek"),
             at: p.raw("at"),

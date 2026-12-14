@@ -25,6 +25,8 @@
       "pause": "Tạm dừng",
       "previous": "Bài trước",
       "next": "Bài sau",
+      "back": "Lùi 5 giây",
+      "forward": "Tới 5 giây",
       "empty": "Chưa có bài hát",
       "seek": "Vị trí trong bài",
       "at": "{at} trên {length}"

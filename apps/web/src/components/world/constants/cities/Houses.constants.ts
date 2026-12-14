@@ -1,5 +1,6 @@
 // The fixed values Houses.tsx works with: where the house models come from, the lawns' hit discs, the
-// flags' wave, the clock and the lettering.
+// flags' wave, the clock, the lettering, the doors and the cinema's sun rays (artifact version
+// 1796532636-65e8, winter 1796532640-173a).
 
 import { Color } from "three";
 import { bySeason } from "../../utils/season";
@@ -32,3 +33,18 @@ export const LABEL_SCALE = 12;
 export const LABEL_LIFT = 0.006;
 export const LABEL_WEIGHT = 700;
 export const PAPER = new Color("#eeece2");
+
+// Each house's doors open while the pointer is in its city and shut when it leaves (the prototype's
+// DOORS3D.hover), taking `time` s either way, eased in and out: doors opening into the street turn
+// `out` round their hinges, the library's, opening into its hall, `turn`. A revolving door turns
+// instead, slowly (`speed` radians a second, getting up to it or stopping over `ease` s), and the
+// room behind it always shows once its house has come up with the opening's wave
+export const DOORS = { time: 0.9, out: 1.25, turn: 1.4, speed: 0.8, ease: 1.4, open: 0.001 };
+
+// The Picture Palace tower's sun rays light up in turn from left to right (the prototype's CHASE3D),
+// one every `step` s, the one before fading out over `tail` steps (fully lit until `hold` of a step
+// behind), `lit` while lit and their own gold when out; once their house has come up with the wave
+export const CHASE = { step: 0.32, tail: 1.6, hold: 0.15, lit: "#fff7d6", change: 0.01 };
+
+// a vertex colour's full strength in the house models, whose colours are kept as 16-bit numbers
+export const FULL = 65535;
